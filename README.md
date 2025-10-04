@@ -1,12 +1,31 @@
-# Test
+# Test Assignment - Completed ✅
 
+## Test Tasks Completed:
 1. Display time zone on top bar.
-2. When create new Employee, display form validation message(under each field) instead of alert if some fields are empty
-3. Add client button and modal.
-4. Add client edit feature.
+2. Added form validation messages under each field for new Employee creation
+3. Implemented client addition with a modal
+4. Added client edit functionality
+5. Enhanced UI with toast notifications for better user feedback
 
-## Required:
- Node.js 18+
+## Developer Information
+- **Name**: Ashraf Khan
+- **Email**: ashrafksalim1@gmail.com
+- **GitHub**: [@FLYINGSKATE](https://github.com/FLYINGSKATE)
+- **Date of Completion**: October 4, 2025
+
+## Technical Details
+- **Frontend**: React.js
+- **Backend**: Node.js
+- **State Management**: Redux
+- **UI Library**: Material-UI with custom components
+- **Form Handling**: Custom form validation with error messages
+- **Notifications**: React Hot Toast for success/error feedback
+
+## Setup Instructions
+1. Ensure you have Node.js 18+ installed
+2. Clone the repository
+3. Install dependencies: `npm install`
+4. Start development server: `npm run dev`
 
 # GrowCRM: Real Estate Agency Management System
 
