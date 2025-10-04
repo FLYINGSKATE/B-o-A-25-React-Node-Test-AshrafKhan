@@ -144,9 +144,23 @@ const Navbar = ({ setShowSidebar, showSidebar, open, setOpen }) => {
               <PiList className="text-[25px]" />
             </IconButton>
             <div>
-              <p className="text-sky-400 text-xl gap-1 flex items-center">
-                <PiTimerLight className="text-[25px]" /> {date.toLocaleTimeString()}
-              </p>
+              <div className="flex items-center gap-2">
+                <PiTimerLight className="text-[25px] text-sky-400" />
+                <div className="flex items-center gap-2">
+                  <span className="text-sky-400">
+                    {date.toLocaleTimeString('en-US', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      second: '2-digit',
+                      hour12: true
+                    })}
+                  </span>
+                  <span className="text-blue-400 text-sm">|</span>
+                  <span className="text-blue-500 text-sm">
+                    {Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g, ' ')}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 

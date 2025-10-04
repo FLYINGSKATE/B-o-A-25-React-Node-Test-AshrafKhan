@@ -146,12 +146,14 @@ export const getUser = (userId) => async (dispatch) => {
         dispatch(error(err.message))
     }
 }
-export const createClient = (clientData) => async (dispatch) => {
+export const createClient = (clientData, callback) => async (dispatch) => {
     try {
         dispatch(start())
         const { data } = await api.createClient(clientData)
         dispatch(createClientReducer(data.result))
-        navigate('/clients')
+        if (callback && typeof callback === 'function') {
+            callback();
+        }
         dispatch(end())
     } catch (err) {
         const message = err?.response?.data?.message || err?.message || "Something went wrong"
@@ -185,12 +187,16 @@ export const updateRole = (userId, role) => async (dispatch) => {
         dispatch(error(err.message))
     }
 }
-export const updateUser = (userId, userData, role) => async (dispatch) => {
+export const updateUser = (userId, userData, role, callback) => async (dispatch) => {
     try {
         dispatch(start())
         const { data } = await api.updateUser(userId, userData)
         dispatch(updateUserReducer(data.result))
+        if (callback && typeof callback === 'function') {
+            callback();
+        }
         dispatch(end())
+        toast.success('User updated successfully')
     } catch (err) {
         const message = err?.response?.data?.message || err?.message || "Something went wrong"
         toast.error(message)

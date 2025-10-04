@@ -5,14 +5,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { getClients, getEmployeeClients } from "../../redux/action/user";
 import { getClientsReducer, getUserReducer } from "../../redux/reducer/user";
-import { Tooltip, styled } from "@mui/material";
-import { PiDotsThreeOutlineThin, PiTrashLight } from "react-icons/pi";
+import { Tooltip, styled, Button } from "@mui/material";
+import { PiDotsThreeOutlineThin, PiTrashLight, PiPlus } from "react-icons/pi";
 import { IoOpenOutline } from "react-icons/io5";
 import { CiEdit } from "react-icons/ci";
+import EditClient from "./EditClient";
 import { Dropdown, Menu, MenuButton, MenuItem, menuItemClasses } from "@mui/base";
 import Filter from "./Filter";
 import User from "./User";
 import DeleteClient from "./Delete";
+import CreateClient from "./CreateClient";
 
 const blue = {
   100: "#DAECFF",
@@ -139,16 +141,23 @@ const Clients = () => {
       headerClassName: "super-app-theme--header",
       renderCell: (params) => (
         <div className="flex gap-[10px]">
-          {
-            loggedUser?.role != 'employee' &&
-            <Tooltip placement="top" title="Delete" arrow>
-              {" "}
-              <PiTrashLight
-                onClick={() => handleOpenDeleteModal(params.row._id)}
-                className="cursor-pointer text-red-500 text-[23px] hover:text-red-400"
+          <div className="flex items-center gap-2">
+            <Tooltip placement="top" title="Edit" arrow>
+              <CiEdit
+                onClick={() => handleOpenEditModal(params.row)}
+                className="cursor-pointer text-green-500 text-[23px] hover:text-green-600"
               />
             </Tooltip>
-          }
+            {
+              loggedUser?.role != 'employee' &&
+              <Tooltip placement="top" title="Delete" arrow>
+                <PiTrashLight
+                  onClick={() => handleOpenDeleteModal(params.row._id)}
+                  className="cursor-pointer text-red-500 text-[23px] hover:text-red-400"
+                />
+              </Tooltip>
+            }
+          </div>
         </div>
       ),
     },
@@ -160,22 +169,28 @@ const Clients = () => {
   const [selectedUserId, setSelectedUserId] = useState("");
   const [openFilters, setOpenFilters] = useState("");
   const [openUser, setOpenUser] = useState(false);
+  const [openCreateClient, setOpenCreateClient] = useState(false);
+  const [editingClient, setEditingClient] = useState(null);
 
   ////////////////////////////////////// USE EFFECTS ////////////////////////////////////
-  useEffect(() => {
-    loggedUser.role == 'employee'
-      ?
-      dispatch(getEmployeeClients())
-      :
+  const fetchClients = () => {
+    if (loggedUser.role === 'employee') {
+      dispatch(getEmployeeClients());
+    } else {
       dispatch(getClients());
-  }, []);
+    }
+  };
+
+  useEffect(() => {
+    fetchClients();
+  }, [dispatch, loggedUser.role]);
 
   ////////////////////////////////////// FUNCTIONS //////////////////////////////////////////
   const handleClickOpen = () => {
     setOpenUser(true);
   };
-  const handleOpenEditModal = (employee) => {
-    dispatch(getUserReducer(employee));
+  const handleOpenEditModal = (client) => {
+    setEditingClient(client);
     setOpenEditModal(true);
   };
   const handleOpenDeleteModal = (userId) => {
@@ -185,12 +200,33 @@ const Clients = () => {
 
   return (
     <div className="w-full">
-
       <DeleteClient open={openDeleteModal} setOpen={setOpenDeleteModal} userId={selectedUserId} />
       <Filter open={openFilters} setOpen={setOpenFilters} />
       <User open={openUser} setOpen={setOpenUser} />
+      <CreateClient 
+        open={openCreateClient} 
+        setOpen={setOpenCreateClient}
+        onClientCreated={fetchClients}
+      />
+      <EditClient 
+        open={openEditModal} 
+        setOpen={setOpenEditModal} 
+        client={editingClient}
+        onClientUpdated={fetchClients}
+      />
 
-      <Topbar />
+      <div className="flex justify-between items-center px-6 py-4">
+        <h2 className="text-2xl font-semibold text-gray-800">Clients</h2>
+        <Button
+          variant="contained"
+          startIcon={<PiPlus size={20} />}
+          onClick={() => setOpenCreateClient(true)}
+          className="bg-[#20aee3] hover:bg-[#1a8fc7] text-white font-medium normal-case"
+        >
+          Add Client
+        </Button>
+      </div>
+
       <Table
         rows={clients}
         columns={columns}

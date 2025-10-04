@@ -38,17 +38,59 @@ const CreateUser = ({ open, setOpen, scroll }) => {
 
   //////////////////////////////////////// STATES /////////////////////////////////////
   const [employeeData, setEmployeeData] = useState(initialEmployeeState);
+  const [errors, setErrors] = useState({});
 
   //////////////////////////////////////// USE EFFECTS /////////////////////////////////////
 
   //////////////////////////////////////// FUNCTIONS /////////////////////////////////////
+  const validateForm = () => {
+    const newErrors = {};
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^\d{10,15}$/; // Allows 10-15 digits
+
+    // Required field validations
+    if (!employeeData.firstName.trim()) newErrors.firstName = 'First name is required';
+    if (!employeeData.lastName.trim()) newErrors.lastName = 'Last name is required';
+    if (!employeeData.username.trim()) newErrors.username = 'Username is required';
+    if (!employeeData.password) newErrors.password = 'Password is required';
+    
+    // Email validation (if provided)
+    if (employeeData.email) {
+      if (!emailRegex.test(employeeData.email)) {
+        if (!employeeData.email.includes('@')) {
+          newErrors.email = 'Email must contain @ symbol';
+        } else if (!employeeData.email.includes('.')) {
+          newErrors.email = 'Email must contain a domain (e.g., example.com)';
+        } else if (employeeData.email.endsWith('.')) {
+          newErrors.email = 'Email cannot end with a dot';
+        } else if (employeeData.email.includes('..')) {
+          newErrors.email = 'Email cannot contain consecutive dots';
+        } else if (employeeData.email.includes('@.') || employeeData.email.includes('.@')) {
+          newErrors.email = 'Invalid email format';
+        } else {
+          newErrors.email = 'Please enter a valid email address (e.g., user@example.com)';
+        }
+      }
+    }
+    
+    // Phone validation
+    if (!employeeData.phone) {
+      newErrors.phone = 'Phone number is required';
+    } else if (!phoneRegex.test(employeeData.phone)) {
+      newErrors.phone = 'Please enter a valid phone number (10-15 digits)';
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    const { firstName, lastName, username, password, phone, email } = employeeData
-    if (!firstName || !lastName || !username || !password || !phone  )
-      return alert("Make sure to provide all the fields")
-    dispatch(createEmployee(employeeData, setOpen));
-    setEmployeeData(initialEmployeeState)
+    if (validateForm()) {
+      dispatch(createEmployee(employeeData, setOpen));
+      setEmployeeData(initialEmployeeState);
+      setErrors({});
+    }
   };
 
   const handleChange = (field, value) => {
@@ -88,70 +130,165 @@ const CreateUser = ({ open, setOpen, scroll }) => {
               <tr>
                 <td className="pb-4 text-lg">First Name </td>
                 <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    value={employeeData.firstName}
-                    onChange={(e) => handleChange('firstName', e.target.value)}
-                  />
+                  <div className="flex flex-col">
+                    <TextField
+                      size="small"
+                      fullWidth
+                      value={employeeData.firstName}
+                      onChange={(e) => {
+                        handleChange('firstName', e.target.value);
+                        // Clear error when user starts typing
+                        if (errors.firstName) {
+                          setErrors(prev => ({ ...prev, firstName: '' }));
+                        }
+                      }}
+                      error={!!errors.firstName}
+                    />
+                    {errors.firstName && (
+                      <span className="text-red-500 text-sm mt-1">{errors.firstName}</span>
+                    )}
+                  </div>
                 </td>
               </tr>
               <tr>
                 <td className="pb-4 text-lg">Last Name </td>
                 <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    value={employeeData.lastName}
-                    onChange={(e) => handleChange('lastName', e.target.value)}
-                  />
+                  <div className="flex flex-col">
+                    <TextField
+                      size="small"
+                      fullWidth
+                      value={employeeData.lastName}
+                      onChange={(e) => {
+                        handleChange('lastName', e.target.value);
+                        if (errors.lastName) {
+                          setErrors(prev => ({ ...prev, lastName: '' }));
+                        }
+                      }}
+                      error={!!errors.lastName}
+                    />
+                    {errors.lastName && (
+                      <span className="text-red-500 text-sm mt-1">{errors.lastName}</span>
+                    )}
+                  </div>
                 </td>
               </tr>
               <tr>
                 <td className="pb-4 text-lg">User Name </td>
                 <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    value={employeeData.username}
-                    onChange={(e) => handleChange('username', e.target.value)}
-                  />
+                  <div className="flex flex-col">
+                    <TextField
+                      size="small"
+                      fullWidth
+                      value={employeeData.username}
+                      onChange={(e) => {
+                        handleChange('username', e.target.value);
+                        if (errors.username) {
+                          setErrors(prev => ({ ...prev, username: '' }));
+                        }
+                      }}
+                      error={!!errors.username}
+                    />
+                    {errors.username && (
+                      <span className="text-red-500 text-sm mt-1">{errors.username}</span>
+                    )}
+                  </div>
                 </td>
               </tr>
               <tr>
                 <td className="pb-4 text-lg">Email </td>
                 <td className="pb-4">
-                  <TextField
-                    size="small"
-                    fullWidth
-                    placeholder="Optional"
-                    value={employeeData.email}
-                    onChange={(e) => handleChange('email', e.target.value)}
-                  />
+                  <div className="flex flex-col">
+                    <TextField
+                      size="small"
+                      fullWidth
+                      placeholder="e.g., user@example.com"
+                      value={employeeData.email}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        handleChange('email', value);
+                        
+                        // Clear previous error
+                        if (errors.email) {
+                          setErrors(prev => ({ ...prev, email: '' }));
+                        }
+                        
+                        // Only validate if there's a value
+                        if (value) {
+                          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                          if (!value.includes('@')) {
+                            setErrors(prev => ({ ...prev, email: 'Email must contain @ symbol' }));
+                          } else if (!value.includes('.')) {
+                            setErrors(prev => ({ ...prev, email: 'Email must contain a domain (e.g., example.com)' }));
+                          } else if (value.endsWith('.')) {
+                            setErrors(prev => ({ ...prev, email: 'Email cannot end with a dot' }));
+                          } else if (value.includes('..')) {
+                            setErrors(prev => ({ ...prev, email: 'Email cannot contain consecutive dots' }));
+                          } else if (value.includes('@.') || value.includes('.@')) {
+                            setErrors(prev => ({ ...prev, email: 'Invalid email format' }));
+                          } else if (!emailRegex.test(value)) {
+                            setErrors(prev => ({ ...prev, email: 'Please enter a valid email address (e.g., user@example.com)' }));
+                          }
+                        }
+                      }}
+                      error={!!errors.email}
+                    />
+                    {errors.email && (
+                      <span className="text-red-500 text-sm mt-1">{errors.email}</span>
+                    )}
+                  </div>
                 </td>
               </tr>
               <tr>
                 <td className="flex items-start pt-2 text-lg">Password </td>
                 <td className="pb-4">
-                  <TextField
-                    type="password"
-                    value={employeeData.password}
-                    onChange={(e) => handleChange("password", e.target.value)}
-                    size="small"
-                    fullWidth
-                  />
+                  <div className="flex flex-col">
+                    <TextField
+                      type="password"
+                      size="small"
+                      fullWidth
+                      value={employeeData.password}
+                      onChange={(e) => {
+                        handleChange('password', e.target.value);
+                        if (errors.password) {
+                          setErrors(prev => ({ ...prev, password: '' }));
+                        }
+                      }}
+                      error={!!errors.password}
+                    />
+                    {errors.password && (
+                      <span className="text-red-500 text-sm mt-1">{errors.password}</span>
+                    )}
+                  </div>
                 </td>
               </tr>
               <tr>
                 <td className="flex items-start pt-2 text-lg">Phone </td>
                 <td className="pb-4">
-                  <TextField
-                    type="number"
-                    size="small"
-                    value={employeeData.phone}
-                    onChange={(e) => handleChange("phone", e.target.value)}
-                    fullWidth
-                  />
+                  <div className="flex flex-col">
+                    <TextField
+                      type="tel"
+                      size="small"
+                      fullWidth
+                      placeholder="e.g., 1234567890"
+                      value={employeeData.phone}
+                      inputProps={{
+                        maxLength: 15,
+                        pattern: '\\d*'
+                      }}
+                      onChange={(e) => {
+                        // Only allow numbers and limit length
+                        const value = e.target.value.replace(/\D/g, '').slice(0, 15);
+                        handleChange('phone', value);
+                        if (errors.phone) {
+                          setErrors(prev => ({ ...prev, phone: '' }));
+                        }
+                      }}
+                      error={!!errors.phone}
+                    />
+                    {errors.phone && (
+                      <span className="text-red-500 text-sm mt-1">{errors.phone}</span>
+                    )}
+                  </div>
                 </td>
               </tr>
             </table>
